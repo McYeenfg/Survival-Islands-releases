@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061c23">
+<title>Survival Islands</title>
+<link rel="icon" href="/icon.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#041922;color:#fff4d8;overflow:hidden;font-family:system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%;outline:0;touch-action:none}
+#intro,#rotate{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 20%,#2b7575,#0b3d48 50%,#031820)}
+#intro{background-image:linear-gradient(180deg,#061e2733,#041c29ad 43%,#031820f5),url(/cove.webp);background-size:cover;background-position:center}
+main{width:min(86vw,32rem);text-shadow:0 3px 14px #021519}
+h1{font:900 clamp(2.7rem,9vmin,6rem)/.87 Georgia,serif;text-transform:uppercase;letter-spacing:-.045em;margin:0 auto 5vh;color:#ffefc3}
+h1 span{display:block;color:#ffcd75;letter-spacing:.04em}
+progress{width:80%;height:.55rem;border:0;border-radius:20px;overflow:hidden;appearance:none;background:#00171c}
+progress::-webkit-progress-bar{background:#00171c}progress::-webkit-progress-value{background:linear-gradient(90deg,#d29546,#ffe7a2)}
+progress::-moz-progress-bar{background:#ffcf80}
+p{font-size:1rem;margin:1rem auto;line-height:1.45}
+button{color:#11282b;background:#ffda8b;font-weight:700;font-size:1rem;border:0;border-radius:.7rem;padding:.85rem 1.55rem;cursor:pointer}
+#rotate,[hidden],#intro[hidden]{display:none}
+@media (orientation:portrait) and (max-width:1000px){#rotate{display:grid;z-index:5;padding:2rem}#rotate img{border-radius:24%;width:6rem}#rotate strong{display:block;font:700 2rem Georgia,serif;margin:1rem}}
+small{position:absolute;bottom:1rem;left:1rem;right:1rem;font-size:.875rem;color:#d4ddd9}
+a{color:inherit}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Survival Islands">Włącz WebGL 2 w przeglądarce.</canvas>
+<section id="intro"><main>
+<h1>Survival<span>Islands</span></h1>
+<progress id="progress" max="100" value="0" aria-label="Postęp ładowania"></progress>
+<p role="status" id="status">Przygotowywanie wyspy…</p>
+<button hidden id="retry" onclick="location.reload()">Spróbuj ponownie</button>
+</main><small>Wersja testowa 0.0.37 · <a href="/license.txt" target="_blank" rel="noopener">Godot Engine</a></small></section>
+<div id="rotate"><div><img src="/icon.png" alt=""><strong>Obróć ekran</strong>Survival Islands działa w poziomie.</div></div>
+<script src="/engine.js?v=2"></script>
+<script>
+const statusLine=document.getElementById('status'), bar=document.getElementById('progress'), intro=document.getElementById('intro');
+let running=false, failed=false;
+function fail(message) {
+  if(failed)return;
+  failed=true;
+  intro.hidden=false;statusLine.textContent=message;
+  bar.hidden=true; document.getElementById('retry').hidden=false;
+}
+async function boot(){
+ if(typeof Engine==='undefined')throw Error('Nie udało się pobrać silnika.');
+ if(!Engine.isWebGLAvailable(2))return fail('Gra wymaga WebGL 2. Włącz akcelerację sprzętową lub użyj innej przeglądarki.');
+ const game = new Engine({canvas:document.getElementById('canvas'),executable:'engine',mainPack:'game.zip',
+    args:['--rendering-method','gl_compatibility'],canvasResizePolicy:2,experimentalVK:true,focusCanvas:true,
+    fileSizes:{'engine.wasm':39513091,'game.zip':4058354},
+    onProgress:(loaded,total)=>{if(total>0&&!running&&!failed){
+      bar.value=Math.floor(100*loaded/total);
+      statusLine.textContent=bar.value>=100?'Uruchamianie gry…':'Ładowanie wyspy · '+bar.value+'%';
+    }},
+    onExit:()=>fail('Gra została zamknięta.'),
+    onPrintError:(...args)=>{console.error(...args);if(/cannot open resource pack|failed loading scene|failed to load script|failed to load resource: res:\/\/scenes/i.test(args.join(' ')))fail('Nie udało się uruchomić sceny gry.')}
+ });
+ await game.startGame();
+ running=true;
+ if(document.getElementById('retry').hidden)intro.hidden=true;
+}
+window.addEventListener('unhandledrejection',event=>{
+ if(running)return;
+ const reason=event.reason?.message||'';
+ fail(reason.startsWith('Nie udało się pobrać silnika')?reason:'Błąd uruchamiania Godot. Odśwież stronę i spróbuj ponownie.');
+});
+document.getElementById('canvas').oncontextmenu=e=>e.preventDefault();
+boot().catch(err=>{console.error(err);fail('Nie udało się załadować gry. Sprawdź połączenie i spróbuj ponownie.')});
+</script>
+</body></html>
