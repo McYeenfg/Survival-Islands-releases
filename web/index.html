@@ -32,7 +32,7 @@ a{color:inherit}
 <progress id="progress" max="100" value="0" aria-label="Postęp ładowania"></progress>
 <p role="status" id="status">Przygotowywanie wyspy…</p>
 <button hidden id="retry" onclick="location.reload()">Spróbuj ponownie</button>
-</main><small>Wersja testowa 0.0.38 · <a href="/license.txt" target="_blank" rel="noopener">Godot Engine</a></small></section>
+</main><small>Wersja testowa 0.0.40 · <a href="/license.txt" target="_blank" rel="noopener">Godot Engine</a> · Powered by <a href="https://it4you.pl" target="_blank" rel="noopener">it4you.pl</a></small></section>
 <div id="rotate"><div><img src="/icon.png" alt=""><strong>Obróć ekran</strong>Survival Islands działa w poziomie.</div></div>
 <script src="/engine.js?v=2"></script>
 <script>
@@ -49,7 +49,7 @@ async function boot(){
  if(!Engine.isWebGLAvailable(2))return fail('Gra wymaga WebGL 2. Włącz akcelerację sprzętową lub użyj innej przeglądarki.');
  const game = new Engine({canvas:document.getElementById('canvas'),executable:'engine',mainPack:'game.zip',
     args:['--rendering-method','gl_compatibility'],canvasResizePolicy:2,experimentalVK:true,focusCanvas:true,
-    fileSizes:{'engine.wasm':39513091,'game.zip':4058615},
+    fileSizes:{'engine.wasm':39513091,'game.zip':4372077},
     onProgress:(loaded,total)=>{if(total>0&&!running&&!failed){
       bar.value=Math.floor(100*loaded/total);
       statusLine.textContent=bar.value>=100?'Uruchamianie gry…':'Ładowanie wyspy · '+bar.value+'%';
